@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABCポテト（FM-7）再現</title>
+<style>
+  body{margin:0;background:#111;color:#eee;font-family:sans-serif;text-align:center}
+  h1{font-size:14px;margin:4px 0 2px}
+  .sub{font-size:11px;color:#9c9;margin:0 0 4px}
+  canvas{background:#000;display:block;margin:0 auto;width:min(100%,640px);height:auto;touch-action:manipulation}
+  .panel{max-width:640px;margin:8px auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+  button{font-size:18px;padding:12px 16px;border-radius:10px;border:1px solid #666;background:#222;color:#eee;min-width:64px}
+  button:active{background:#444}
+  .dpad{display:grid;grid-template-columns:64px 64px 64px;gap:6px;justify-content:center}
+  .dpad .sp{visibility:hidden}
+  .note{font-size:12px;color:#aaa;max-width:640px;margin:6px auto 20px;line-height:1.6;padding:0 8px}
+</style>
+</head>
+<body>
+<h1>ABCポテト（FM-7/77・F-BASIC V3.0）再現</h1>
+<p class="sub">マイコンBASICマガジン 1989年8月号 MORIYA GAMES</p>
+<canvas id="cv" width="640" height="560"></canvas>
+<div class="panel">
+  <div class="dpad">
+    <span class="sp"></span><button id="b8" aria-label="上">▲ 8</button><span class="sp"></span>
+    <button id="b4" aria-label="左">◀ 4</button><button id="b2" aria-label="下">▼ 2</button><button id="b6" aria-label="右">▶ 6</button>
+  </div>
+</div>
+<div class="panel">
+  <button id="bJudge">判定（SPACE）</button>
+  <button id="bGive">ギブアップ（G）</button>
+  <button id="bSound">音 ON</button>
+  <button id="bNew">はじめから</button>
+</div>
+<p class="note">遊びかた（原作どおり）: ポコロンを 2・4・6・8（矢印キーでも可）で動かし、アルファベットのポテトを命令語の順に取る。そろえたら判定（スペース）で、F-BASICの命令語なら左のポテト・メータが1つ消える。メータを0にすれば面クリア（全5面、クリア後は1面に戻る原作仕様）。右のTIMEメータ（20秒×13）が尽きるとその面をやり直し。判定に失敗すると取った文字は戻らない（原作仕様）。</p>
+<script id="game-data" type="application/json">{"words": ["ABS", "ANPORT", "ASC", "ATN", "AUTO", "BEEP", "BUBINI", "BUBR", "BUBW", "CDBL", "CHAIN", "CHR$", "CINT", "CIRCLE", "CLEAR", "CLOSE", "CLS", "COLOR", "COM", "COMMON", "CONNECT", "CONSOLE", "CONT", "COS", "CSNG", "CSRLIN", "CVI", "CVS", "CVD", "DATA", "DATE", "DATE$", "DEFFN", "DEFINT", "DEFSNG", "DEFDBL", "DEFSTR", "DEFUSR", "DELETE", "DIM", "DSKF", "DSKINI", "DSKI$", "DSKO$", "EDIT", "END", "EOF", "ERASE", "ERR", "ERL", "ERROR", "EXEC", "EXP", "FIELD", "FILES", "FIX", "FOR", "TO", "STEP", "NEXT", "FRE", "GCURSOR", "GET", "GET@", "GOSUB", "GOTO", "HARDC", "HEX$", "IF", "THEN", "ELSE", "INKEY$", "INPUT", "INPUT$", "INPUT#", "INSTR", "INT", "INTERVAL", "KEY", "KEYLIST", "KILL", "LEFT$", "LEN", "LET", "LINE", "LINEINPUT", "LINEINPUT#", "LIST", "LLIST", "LOAD", "LOADM", "LOAD?", "LOC", "LOCATE", "LOF", "LOG", "LPOS", "LPRINT", "LSET", "MERGE", "MID$", "MKI$", "MKS$", "MKD$", "MON", "MOTOR", "NAME", "NEW", "NEXT", "OCT$", "OPEN", "PAINT", "PEEK", "PLAY", "POINT", "POKE", "POS", "PRESET", "PRINT", "PRINT@", "PRINT#", "PRINTUSING", "PSET", "PUT", "PUT@", "RANDOMIZE", "READ", "REM", "RENUM", "RESTORE", "RESUME", "RETURN", "RIGHT$", "RND", "RSET", "RUN", "SAVE", "SAVEM", "SCREEN", "SGN", "SIN", "SKIPF", "SOUND", "SPACE$", "SPC", "SQR", "STOP", "STR$", "STRING$", "SWAP", "SYMBOL", "TAB", "TAN", "TERM", "TIME", "TIME$", "TROFF", "TRON", "UNLIST", "USR", "VAL", "VARPTR", "WEND", "WHILE", "WIDTH"], "MO": ["B0000100DENPA0MAGA1000000000011101110000010010100100001001210010000010101110000E00110100000ERU00001A00LUEGTEB000TNEATPE0TS000ADWY010", "211IDINT1111100000000000010LRU0LS000AV00100000111000011A0000000110000DSKINI01110K00000000011FILES0L0MD0111L1110SAME0111L1110NAME0109", "C0D0L000RELICTNI00000APCR0111111111111@BSTC00LET@PUT0NNE1CLS01111CENL10E010000TESPO0T01C01N111110001L01E000000000000CMORIYA1GAMES212", "2ABS0000000SA0TOOL001100S00N0C0S01100ST0001G001100000I111111111000N00011110A000TAN001000B0000000110C0S0R1111111000I00KANSU11110N0010", "11ABCDEFGHI1111@0002000J1111$R0P0NMLK1111111111111110.00STAFF0000プログラム=MORIYAアシ====SAKARINメンデータ=SOUMANPRESENTED0BY00MORIYA0GAMES02"], "blockPattern": ["000000000000000000000000", "001111111111111111111111", "001000111111111111110001", "001011001111111111001010", "001110110011111100010101", "001011101100110010101010", "001110111011000101010101", "001011101100100010101010", "001110110001010100010101", "001011001010101010001010", "001100010101010101010001", "001110101010101010101011"], "playerPattern": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0], [2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2], [2, 2, 2, 2, 2, 2, 2, 7, 7, 7, 7, 7, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 2, 2], [0, 0, 2, 2, 2, 7, 7, 0, 0, 0, 0, 7, 7, 0, 0, 0, 0, 7, 2, 2, 2, 2, 0, 0], [0, 2, 2, 2, 7, 7, 7, 0, 0, 0, 0, 7, 7, 0, 0, 0, 0, 7, 7, 2, 2, 2, 2, 0], [2, 2, 2, 2, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 7, 2, 2, 2, 2, 2], [2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2], [0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "stageCounts": [10, 9, 12, 10, 2]}</script>
+<script id="game-core">
+"use strict";
+// ===== ABCポテト コアロジック（原作リスト 10-960行の解読に基づく。DOM非依存） =====
+function createABCGame(DATA){
+  var W=13,H=10,TI_MAX=13,TI_STEP_SEC=20;
+  var S=null;
+  function stageSetup(st){
+    var mo=DATA.MO[st-1];
+    var grid=[],px=0,py=0,i,m,n,ch;
+    for(n=0;n<H;n++){ grid[n]=[]; for(m=0;m<W;m++){
+      ch = (n*W+m < mo.length) ? mo.charAt(n*W+m) : "0";
+      if(ch==="2"){ px=m; py=n; ch="0"; } // 510行: 後勝ちで開始位置確定、そのセルは "0"
+      grid[n][m]=ch;
+    }}
+    return {grid:grid,px:px,py:py,pm:parseInt(mo.substring(mo.length-2),10)};
+  }
+  function startStage(st){
+    var su=stageSetup(st);
+    S.st=st; S.grid=su.grid; S.px=su.px; S.py=su.py;
+    S.pm=su.pm; S.pmTotal=su.pm; S.ti=TI_MAX; S.tm=""; S.done=[]; S.acc=0; S.phase="play";
+  }
+  function newGame(){ S={sc:0}; startStage(1); return S; }
+  function move(z){ // z: "2","4","6","8"（140-210行）
+    if(!S||S.phase!=="play") return {ev:null};
+    var sx=0, sy=0;
+    if(z==="4"&&S.px>0) sx=-1; else if(z==="6"&&S.px<W-1) sx=1;
+    if(z==="8"&&S.py>0) sy=-1; else if(z==="2"&&S.py<H-1) sy=1;
+    var tx=S.px+sx, ty=S.py+sy;
+    if(S.grid[ty][tx]==="1") return {ev:"bump"}; // 170行
+    S.px=tx; S.py=ty;
+    var cell=S.grid[ty][tx];
+    if(cell==="0") return {ev:"step"}; // 190行
+    S.tm+=cell; S.grid[ty][tx]="0"; // 200行
+    return {ev:"collect", ch:cell};
+  }
+  function judge(){ // 220-280行
+    if(!S||S.phase!=="play") return {ev:null};
+    var i, found=false;
+    for(i=0;i<DATA.words.length;i++){ if(S.tm===DATA.words[i]){ found=true; break; } }
+    if(!found){ var f={ev:"fail"}; S.tm=""; return f; } // 220-230行（文字は戻らない）
+    var word=S.tm; S.tm=""; S.pm-=1; S.sc+=100; S.done.push(word); // 240-270行
+    if(S.pm<1){ S.sc+=500*S.st; S.phase="clear"; return {ev:"clear", word:word}; } // 280行
+    return {ev:"ok", word:word};
+  }
+  function nextStage(){ var n=S.st+1; if(n>5) n=1; startStage(n); } // 460行（ST>5で1）
+  function retryStage(){ S.tm=""; startStage(S.st); } // 600行経由（ST据え置き、スコア保持）
+  function giveUp(){ if(!S||S.phase!=="play") return {ev:null}; return {ev:"giveup"}; }
+  function tick(dtSec){ // 570-580行: INTERVAL 20秒ごとに TI-1、0でタイムアウト
+    if(!S||S.phase!=="play") return {ev:null};
+    S.acc+=dtSec;
+    while(S.acc>=TI_STEP_SEC){ S.acc-=TI_STEP_SEC; S.ti-=1;
+      if(S.ti<=0){ S.ti=0; return {ev:"timeout"}; } }
+    return {ev:null};
+  }
+  function serialize(){ return JSON.stringify(S); }
+  function restore(json){ try{ var o=JSON.parse(json); if(o&&o.grid&&o.st>=1&&o.st<=5){ S=o; return true; } }catch(e){} return false; }
+  function state(){ return S; }
+  return {newGame:newGame,startStage:startStage,move:move,judge:judge,nextStage:nextStage,
+          retryStage:retryStage,giveUp:giveUp,tick:tick,serialize:serialize,restore:restore,state:state,
+          W:W,H:H,TI_MAX:TI_MAX};
+}
+// 原作 PLAY 文 MML（文字列はリスト印字どおり）
+var ABC_MML={
+  step:["O6L64CD"],
+  bump:["L32O3CDE","L32O3EDC"],
+  collect:["O5L32CDE","O6L32EDC"],
+  fail:["L16O3CDEFG","L16O3GFEDC"],
+  ok:["L16O6CDEFG","L16O6GFEDC"],
+  clear:["O5L4CDEFGABO6C","O6L4CO5BAGFEDC"],
+  giveup:["O3L4CDEFGABO4C","O4L4CO3BAGFEDC"],
+  timeout:["O3L4CDEFGABO4C","O4L4CO3BAGFEDC"],
+  title:["V15T120O6L16CDE","V15T120O6L16EDC"]
+};
+</script>
+<script>
+"use strict";
+var DATA=JSON.parse(document.getElementById("game-data").textContent);
+var game=createABCGame(DATA);
+var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+var PALETTE=["#000000","#0000ff","#ff0000","#ff00ff","#00c800","#00ffff","#ffff00","#ffffff"];
+var mode="title"; // title | play | msg
+var msgText="", msgUntil=0, pendingAction=null;
+var soundOn=true;
+// ===== 音声（iOS Safari対策: unlockAudio） =====
+var AC=null;
+function unlockAudio(){
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+  if(AC&&AC.state!=="running"){ AC.resume(); }
+  if(AC&&soundOn&&mode==="play"){ /* BGMなし（原作にBGMはない） */ }
+}
+document.addEventListener("pointerdown",unlockAudio);
+document.addEventListener("click",unlockAudio);
+document.addEventListener("keydown",unlockAudio);
+function noteFreq(semi){ return 440*Math.pow(2,semi/12); }
+var SEMI={C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2};
+function playMML(voices){
+  if(!soundOn) return;
+  unlockAudio();
+  if(!AC||AC.state!=="running") return;
+  var t0=AC.currentTime+0.02;
+  voices.forEach(function(mml){
+    var tempo=120, vol=0.12, oct=4, defLen=4, t=t0, i=0, ch, num, dur, semi;
+    while(i<mml.length){
+      ch=mml.charAt(i);
+      if(ch==="T"){ i++; num=""; while(i<mml.length&&/\d/.test(mml.charAt(i))){ num+=mml.charAt(i); i++; } tempo=parseInt(num,10)||120; continue; }
+      if(ch==="V"){ i++; num=""; while(i<mml.length&&/\d/.test(mml.charAt(i))){ num+=mml.charAt(i); i++; } vol=(parseInt(num,10)||0)/15*0.2; continue; }
+      if(ch==="O"){ i++; if(i<mml.length){ oct=parseInt(mml.charAt(i),10); i++; } continue; }
+      if(ch==="L"){ i++; num=""; while(i<mml.length&&/\d/.test(mml.charAt(i))){ num+=mml.charAt(i); i++; } defLen=parseInt(num,10)||4; continue; }
+      if("CDEFGABR".indexOf(ch)>=0){
+        i++; var len=defLen, acc=0;
+        if(i<mml.length&&(mml.charAt(i)==="#"||mml.charAt(i)==="+"||mml.charAt(i)==="-")){ acc=(mml.charAt(i)==="-")?-1:1; i++; }
+        num=""; while(i<mml.length&&/\d/.test(mml.charAt(i))){ num+=mml.charAt(i); i++; }
+        if(num) len=parseInt(num,10);
+        dur=(240/tempo)/len;
+        if(i<mml.length&&mml.charAt(i)==="."){ dur*=1.5; i++; }
+        if(ch!=="R"){
+          semi=SEMI[ch]+acc+(oct-4)*12;
+          var o=AC.createOscillator(), g=AC.createGain();
+          o.type="square"; o.frequency.value=noteFreq(semi);
+          g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+Math.max(dur-0.01,0.02));
+          o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur);
+        }
+        t+=dur; continue;
+      }
+      i++;
+    }
+  });
+}
+function playEv(ev){ if(ev&&ABC_MML[ev]) playMML(ABC_MML[ev]); }
+// ===== セーブ（localStorage自動セーブ＋続きから） =====
+var SAVE_KEY="abcPotatoSaveV1";
+function save(){ try{ if(mode!=="title") localStorage.setItem(SAVE_KEY, game.serialize()); }catch(e){} }
+function loadSave(){ try{ var j=localStorage.getItem(SAVE_KEY); if(j) return game.restore(j); }catch(e){} return false; }
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+// ===== 描画（原作座標: Xは原作どおり、Yは2.5倍スケール＋24オフセットで640x560に再配置。対応表は work/layout_correspondence.md） =====
+function Y(y){ return Math.round(y*2.5+24); }
+function symText(x,y,str,scale,fill,stroke){
+  ctx.font="bold "+(8*scale*2.5)+"px 'Courier New',monospace";
+  ctx.textBaseline="top";
+  if(stroke){ ctx.lineWidth=3; ctx.strokeStyle=stroke; ctx.strokeText(str,x,y); }
+  ctx.fillStyle=fill; ctx.fillText(str,x,y);
+}
+function drawPattern(pat,x,y,isPlayer){
+  var r,c,v;
+  for(r=0;r<12;r++) for(c=0;c<24;c++){
+    if(isPlayer){ v=pat[r][c]; if(v===0) continue; ctx.fillStyle=PALETTE[v]; }
+    else { if(pat[r].charAt(c)!=="1") continue; ctx.fillStyle=PALETTE[7]; }
+    ctx.fillRect(x+c,y+r*2.5,1,2.5);
+  }
+}
+function draw(){
+  var S=game.state();
+  ctx.fillStyle="#000"; ctx.fillRect(0,0,640,560);
+  // ロゴ（写真の白ブロック体ロゴを再現。原作はグラフィック文字DATA 930-960行、未復号のため字形は写真準拠。370/400行: テキスト行9-12→スクロール後 行0-3）
+  ctx.font="900 58px 'Arial Black',sans-serif"; ctx.textBaseline="top"; ctx.textAlign="center";
+  ctx.lineWidth=2; ctx.strokeStyle="#fff"; ctx.strokeText("ABC POTATO",320,18);
+  ctx.fillStyle="#fff"; ctx.fillText("ABC POTATO",320,18);
+  ctx.textAlign="left";
+  if(mode==="title"){
+    symText(224,Y(132),"PUSH ANY KEY",1,"#ff0000","#00ffff");
+    symText(48,Y(192),"PRESENTED BY (C) 1989 MORIYA GAMES",1,"#ffffff","#ff0000");
+    if(hasSave) symText(64,Y(100),"つづきがあります: そのままキー/タップで再開",1,"#ffff00",null);
+    return;
+  }
+  if(!S) return;
+  var m,n,cell;
+  // メータラベル（440行: (2,36) "ﾎﾟﾃﾄ TIME"。xはWebフォント縁取りの左端切れ防止で6に微調整）
+  symText(6,Y(36),"ﾎﾟﾃﾄ TIME",1,"#ff0000","#ffff00");
+  // ポテトメータ（540-550行: x24-39, y52から8刻み・高さ7, 色4）
+  for(var i=0;i<S.pm;i++){ ctx.fillStyle=PALETTE[4]; ctx.fillRect(24,Y(52)+i*20,16,18); }
+  // TIMEメータ（530行: x104-119, y52から8刻み・高さ7, 色4）
+  for(var j=0;j<S.ti;j++){ ctx.fillStyle=PALETTE[4]; ctx.fillRect(104,Y(52)+j*20,16,18); }
+  // フィールド枠（420行: (160,34)-(478,157) 色5外・(161,35)-(477,156) 色4内）
+  ctx.strokeStyle=PALETTE[5]; ctx.lineWidth=2; ctx.strokeRect(160,Y(34),318,Y(157)-Y(34));
+  ctx.strokeStyle=PALETTE[4]; ctx.lineWidth=1; ctx.strokeRect(161,Y(35),316,Y(156)-Y(35));
+  // セル（490-530行）
+  for(n=0;n<10;n++) for(m=0;m<13;m++){
+    cell=S.grid[n][m];
+    var cx=164+m*24, cy=Y(36)+n*30;
+    if(cell==="1") drawPattern(DATA.blockPattern,cx,cy,false);
+    else if(cell!=="0"){
+      ctx.font="bold 20px 'Courier New',monospace"; ctx.textBaseline="top";
+      ctx.lineWidth=3; ctx.strokeStyle=PALETTE[6]; ctx.strokeText(cell,cx+5,cy+8);
+      ctx.fillStyle=PALETTE[2]; ctx.fillText(cell,cx+5,cy+8);
+    }
+  }
+  // ポコロン（T%パターン）
+  drawPattern(DATA.playerPattern,164+S.px*24,Y(36)+S.py*30,true);
+  // 右パネル: 完成した単語（260行: x482, y=(総数-PM)*10+28、初出はPM減算後で38・刻み10）
+  ctx.font="bold 20px 'Courier New',monospace"; ctx.textBaseline="top";
+  S.done.forEach(function(w,k){ ctx.fillStyle=PALETTE[6]; ctx.fillText(w,482,Y(38)+k*25); });
+  // 下部ラベルと値（430/440行ラベル y165、110/470/210行の値 y176、いずれも枠下辺157より下）
+  symText(96,Y(165),"SCORE",1,"#ffffff","#ff0000");
+  symText(256,Y(165),"STAGE",1,"#ffffff","#ff0000");
+  symText(432,Y(165),"ALPHABET",1,"#ffffff","#ff0000");
+  symText(128,Y(176),String(S.sc),1,"#ff0000","#ffff00");
+  symText(336,Y(176),String(S.st),1,"#ff0000","#ffff00");
+  ctx.font="bold 20px 'Courier New',monospace"; ctx.fillStyle=PALETTE[2];
+  ctx.lineWidth=3; ctx.strokeStyle=PALETTE[6];
+  for(var t=0;t<S.tm.length;t++){ ctx.strokeText(S.tm.charAt(t),464+t*16,Y(176)); ctx.fillText(S.tm.charAt(t),464+t*16,Y(176)); }
+  // 最下段クレジット（410行: (48,192)）
+  symText(48,Y(192),"PRESENTED BY (C) 1989 MORIYA GAMES",1,"#ffffff","#ff0000");
+  if(mode==="msg"&&performance.now()<msgUntil){
+    ctx.font="bold 24px sans-serif"; ctx.textAlign="center";
+    ctx.lineWidth=6; ctx.strokeStyle="#000"; ctx.strokeText(msgText,320,530);
+    ctx.fillStyle="#ffff00"; ctx.fillText(msgText,320,530);
+    ctx.textAlign="left";
+  }
+}
+// ===== 入力と進行 =====
+var hasSave=false;
+function showMsg(text,ms,after){ msgText=text; msgUntil=performance.now()+ms; mode="msg"; pendingAction=after||null; draw(); }
+function afterMsg(){ var a=pendingAction; pendingAction=null; mode="play"; if(a) a(); save(); draw(); }
+function startFromTitle(){
+  playEv("title");
+  if(hasSave){ mode="play"; draw(); return; }
+  game.newGame(); mode="play"; save(); draw();
+}
+function doMove(z){
+  if(mode==="msg") return;
+  if(mode==="title"){ startFromTitle(); return; }
+  var r=game.move(z); playEv(r.ev); save(); draw();
+}
+function doJudge(){
+  if(mode==="title"){ startFromTitle(); return; }
+  if(mode!=="play") return;
+  var r=game.judge(); playEv(r.ev);
+  if(r.ev==="clear"){ var st=game.state().st; showMsg("STAGE "+st+" CLEAR!  +"+(500*st),1800,function(){ game.nextStage(); }); }
+  save(); draw();
+}
+function doGiveUp(){
+  if(mode!=="play") return;
+  playEv("giveup"); showMsg("GIVE UP...",1200,function(){ game.retryStage(); });
+}
+function bind(id,fn){ var el=document.getElementById(id); el.addEventListener("click",function(){ unlockAudio(); fn(); }); el.addEventListener("touchstart",function(e){ e.preventDefault(); unlockAudio(); fn(); },{passive:false}); }
+bind("b8",function(){ doMove("8"); }); bind("b2",function(){ doMove("2"); });
+bind("b4",function(){ doMove("4"); }); bind("b6",function(){ doMove("6"); });
+bind("bJudge",doJudge); bind("bGive",doGiveUp);
+bind("bSound",function(){ soundOn=!soundOn; document.getElementById("bSound").textContent=soundOn?"音 ON":"音 OFF"; });
+bind("bNew",function(){ clearSave(); hasSave=false; game.newGame(); mode="play"; save(); draw(); });
+cv.addEventListener("click",function(){ unlockAudio(); if(mode==="title") startFromTitle(); });
+document.addEventListener("keydown",function(e){
+  unlockAudio();
+  if(mode==="title"){ startFromTitle(); return; }
+  var k=e.key;
+  if(k==="8"||k==="ArrowUp") doMove("8");
+  else if(k==="2"||k==="ArrowDown") doMove("2");
+  else if(k==="4"||k==="ArrowLeft") doMove("4");
+  else if(k==="6"||k==="ArrowRight") doMove("6");
+  else if(k===" "){ e.preventDefault(); doJudge(); }
+  else if(k==="G"||k==="g") doGiveUp();
+});
+// タイマ（原作INTERVAL: 20秒ごとにTIMEが1減る）
+var lastT=performance.now();
+setInterval(function(){
+  var now=performance.now(), dt=(now-lastT)/1000; lastT=now;
+  if(mode==="msg"){ if(now>=msgUntil) afterMsg(); return; }
+  if(mode!=="play") return;
+  var r=game.tick(dt);
+  if(r.ev==="timeout"){ playEv("timeout"); showMsg("TIME UP...",1500,function(){ game.retryStage(); }); }
+  draw();
+},100);
+hasSave=loadSave();
+if(hasSave){ /* タイトルで続きから再開できる */ }
+draw();
+</script>
+</body>
+</html>
